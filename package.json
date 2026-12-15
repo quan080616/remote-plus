@@ -1,0 +1,45 @@
+{
+  "name": "@local/remote-plus",
+  "version": "0.5.76",
+  "private": true,
+  "type": "module",
+  "description": "Remote Plus: connect multiple desktop DSH instances over Tailscale.",
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/quan080616/remote-plus.git"
+  },
+  "homepage": "https://github.com/quan080616/remote-plus",
+  "license": "MIT"
+}

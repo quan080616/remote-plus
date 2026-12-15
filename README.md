@@ -1,2 +1,48 @@
-# remote-plus
-Remote Plus — DSH cross-device sync plugin
+# Remote Plus
+
+把多台桌面版的 **DeepSeek Harness（DSH）** 通过 Tailscale 连成一个私有网络，实现类似「QQ 多端登录」的体验：会话、事件、工作区文件、插件配置在多台电脑之间自动同步，任何一台都能接着另一台的对话继续。
+
+> 当前版本 **0.5.76**（M1–M5），已在两台 Windows + Tailscale 设备上实测：38 个会话、逐会话事件 manifest 全量一致。
+
+## 它解决什么问题
+
+DSH 默认把会话存在本机 `~/.dsh/sessions`。换一台电脑就要重新开始，插件也要重装一遍。Remote Plus 让整个集群看起来像一台机器：
+
+| 能力 | 说明 |
+| --- | --- |
+| 设备发现 | 扫描 Tailscale 网段，识别同一网络里的其他 DSH |
+| 会话同步 | 事件级实时推送 + 断线增量补齐（manifest 哈希校验） |
+| 工作区镜像 | 工作区目录全量镜像，4MB 分块传输 |
+| 插件/配置同步 | 已安装 bundle 清单与各行配置同步，缺失的自动静默安装 |
+| 操作权锁 | 同一时刻只有一台设备写同一会话，避免双写打架 |
+| 面板 | 在 DSH 设置里直接看设备列表、配对码、网络状态、同步统计 |
+
+## 安装
+
+两台设备需在同一个 Tailscale 网络里（见 `docs/安装说明-双机测试.md`），然后任选一种：
+
+1. 主设备面板「给另一台电脑安装本插件」里的链接，在另一台 DSH 的插件页安装；
+2. 直接安装 tarball：`plugin_manager` → `install_bundle` → 指向 `remote-plus-<版本>.tgz`；
+3. 已有的设备会**自动**从邻居下载新版本（装好后需重启 DSH 生效，面板会提示）。
+
+## 目录结构
+
+```
+index.js         插件入口：设备身份、配对、Tailscale 探测、自动更新
+client.js        面板 UI
+lib/sync.js      会话/事件/工作区同步引擎
+lib/plugins.js   插件与配置同步引擎
+lib/lock.js      操作权锁
+lib/tarball.js   自发布打包（npm 格式 tar.gz）
+docs/            详细设计（DETAIL.md）与双机安装说明
+```
+
+## 已知限制
+
+- 两端离线各自续聊同一会话的冲突合并（主设备优先）仍在打磨；
+- HTTP 服务只监听 Tailscale 网段（100.x），不对公网开放；
+- 自动更新只负责把新版本装到磁盘，加载需要重启 DSH（面板会明确提示）。
+
+## 许可
+
+MIT

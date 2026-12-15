@@ -1,0 +1,3 @@
+- insert:
+    - id: remote-plus
+      name: '@local/remote-plus'

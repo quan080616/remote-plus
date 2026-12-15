@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Remote Plus",
+    "description": "让多台桌面 DSH 通过 Tailscale 互通：设备配对、在线状态、审批与同步管理。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Remote Plus",
+    "description": "Connect multiple desktop DSH instances over Tailscale: device pairing, presence, approvals, and sync management.",
+    "detail": "docs/DETAIL.md"
+  }
+}
