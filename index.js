@@ -260,15 +260,26 @@ async function handlePeerRequest(state, env, req, res) {
   const method = req.method || 'GET'
   try {
     if (method === 'GET' && url.pathname === HELLO_PATH) return sendJson(res, 200, helloPayload(state, env))
-    if (method === 'GET' && url.pathname === '/rp/v1/bundle.tgz') {
-      const buffer = bundleTarball()
+    // GET/HEAD 都支持：pnpm 只会发 GET，但别的客户端（curl -I、浏览器嗅探）会发 HEAD。
+    if ((method === 'GET' || method === 'HEAD') && url.pathname === '/rp/v1/bundle.tgz') {
+      let buffer
+      try {
+        buffer = bundleTarball()
+      } catch (error) {
+        // 自己的包正在被卸载替换时现场打不出来：明确回 503，别让 pnpm 只看到 "Bad Request"
+        return sendJson(res, 503, {
+          ok: false,
+          reason: 'bundle-unavailable',
+          detail: String((error && error.message) || error),
+        })
+      }
       res.writeHead(200, {
         'content-type': 'application/gzip',
         'content-length': buffer.length,
         'cache-control': 'no-cache',
         'content-disposition': 'attachment; filename="remote-plus.tgz"',
       })
-      return res.end(buffer)
+      return method === 'HEAD' ? res.end() : res.end(buffer)
     }
     if (method === 'GET' && url.pathname === '/rp/v1/pair-status') {
       const id = url.searchParams.get('id')
@@ -409,6 +420,9 @@ function bindPeerServer(state, env) {
       env.port = port
       env.server = server
       env.log(`同步服务已监听 http://${env.tailscaleIp}:${port}`)
+      // 预打包：把可下载的包先放进内存，之后哪怕插件自己被卸载（面板从本机 URL 安装时
+      // pnpm 会先删旧包再拉包），/rp/v1/bundle.tgz 仍然能正常工作。
+      try { bundleTarball() } catch { /* ignore */ }
     })
   }
   tryPort(BASE_PORT)
