@@ -1,6 +1,6 @@
 {
   "name": "@local/remote-plus",
-  "version": "0.5.85",
+  "version": "0.5.87",
   "private": true,
   "type": "module",
   "description": "Remote Plus: connect multiple desktop DSH instances over Tailscale.",
